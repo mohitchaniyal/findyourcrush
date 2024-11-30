@@ -1,0 +1,137 @@
+{% macro head() %}
+<meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find Your Crush</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+    <script
+    defer
+    src="https://unpkg.com/alpinejs@3.10.2/dist/cdn.min.js"
+  ></script>
+  <script src="https://unpkg.com/htmx.org@2.0.3" integrity="sha384-0895/pl2MU10Hqc6jd4RvrthNlDiE9U1tWmX7WRESftEDRosgxNsQG/Ze9YMRzHq" crossorigin="anonymous"></script>
+{% endmacro %}
+
+{% macro navbar(dropdown_data)%}
+<div class="flex bg-gray-500">
+    {{dropdown(dropdown_data)}}
+</div>
+{% endmacro %}
+
+{% macro dropdown(dropdown_data)%}
+
+{% for main_text in dropdown_data%}
+<div x-data="{open:false}" @mouseover.away="open = false" class=" relative inline-block">
+  <div @mouseover="open=true"
+  class="p-1 hover:bg-opacity-95 text-white rounded-md flex justify-content items-center ">
+  {{main_text}}
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 ml-1 h-3 w-3 transition-all" :class="{'rotate-90':open}" >
+    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+  </svg>
+</div>
+  
+  <ul x-show="open" x-transition class="absolute left-0 bg-white w-[160px] shadow-md py-1 mt-2 z-10">
+    {% for drop_first_chile in dropdown_data[main_text]%} 
+      <li>
+        <a href="#"  class="py-1 px-2 hover:bg-gray-200 block">{{drop_first_chile}}</a>
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+  {%endfor%}
+{% endmacro %}
+
+{%macro login_signup()%}
+ 
+    
+    <div x-data="{active:'login'}" class="h-1/2 w-2/5 ">
+      <!-- login -->
+        <div x-show="active==='login'" class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col justify-center items-center gap-2" >
+          <div>
+            <input type="text" placeholder="username" class="rounded-lg h-8 ">
+          </div>
+          <div>
+            <input type="text" name="" id="" placeholder="password"  class="rounded-lg h-8">
+          </div>
+          <div class="flex">
+            <p class="text-blue-500 font-semibold text-sm cursor-pointer" @click="active='forgot-password'">Forget Password</p>
+            <!-- <svg xmlns="http://www.w3.org/2000/svg"
+             fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
+            </svg> -->
+            
+          </div>
+          <div class="flex gap-4">
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24">Login</button>
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24"  @click="active='signup'">SignUp</button>
+          </div>
+        </div>
+
+        <!-- Signup -->
+        <form x-show="active==='signup'" class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col justify-center items-center gap-2" >
+          <div>
+            <input placeholder="email"   name="username" 
+            type="text" 
+            hx-post="/api/validate-username/" 
+            hx-trigger="keyup changed delay:1s" 
+            hx-target="#username-validation" 
+            hx-swap="outerHTML"class="rounded-lg h-8">
+            <div id="username-validation"></div>
+          </div>
+          <div>
+            <input type="text" name="" id="" placeholder="password"  class="rounded-lg h-8">
+          </div>
+          <div>
+            <input type="text" name="" id="" placeholder="number"  class="rounded-lg h-8">
+          </div>
+          <div>
+            <input type="text" name="" id="" placeholder="OTP"  class="rounded-lg h-8">
+          </div>
+          <div class="flex gap-4">
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" @click="active='login'">Login</button>
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" >SignUp</button>
+          </div>
+        </form>
+        <!-- Forgor Passowrd -->
+        <div x-data="{otp_sent:false}" x-show="active==='forgot-password'" class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col relative justify-center items-center gap-2" >
+          <div  @click="active='login',otp_sent=false" class="absolute p-2 right-0 top-0 text-blue-500 font-semibold text-sm cursor-pointer" >
+            back to login page
+          </div>
+          <div>
+            <input type="text" placeholder="email" class="rounded-lg h-8">
+          </div>
+          <div x-show="otp_sent">
+            <input type="text" placeholder="enter OTP" class="rounded-lg h-8">
+          </div>
+          <div  class="flex gap-4">
+            <!-- <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" @click="active='login'"></button> -->
+            <button class="bg-pink-700 text-white text-sm font-bold p-2 rounded-xl w-24" @click="otp_sent=true" >Get OTP</button>
+            <button class="bg-pink-700 text-white text-sm font-bold p-2 rounded-xl w-24" x-show="otp_sent" >Submit OTP</button>
+          </div>
+          <div x-show="otp_sent" class="text-green-700">
+            OTP has been sent to your mail.
+        </div>
+        </div>
+
+    </div>
+{% endmacro%}
+
+{% macro login_show_up(data)%}
+<div class="h-full w-full bg-slate-300 shadow-lg rounded-md p-4">
+  <div class="text-center ">
+    <span class="text-3xl block bg-red-400 p-1 rounded-2xl text-white font-bold">
+      Find Your Crush
+    </span></div>
+    <div class="p-2 ">
+    {% for testi in data%}
+    {{testimonial(testi)}}
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro testimonial(data)%}
+  <div class="bg-white inline-block p-4 m-2 rounded-xl w-48 shadow">
+      <div class="text-xl"> {{data.name}}</div>
+      <div class="text-sm">{{data.review}}</div>
+
+  </div>
+{% endmacro%}

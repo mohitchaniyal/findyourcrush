@@ -1,0 +1,21 @@
+{% import "_macros.html" as macros %}
+<!doctype html>
+<html lang="en">
+  <head>
+    {{macros.head()}}
+  </head>
+  <body>
+    {%if loged_in%}
+    {{macros.navbar(data)}}
+    <h1>Hello, world!</h1>
+    <div hx-get="/api/" hx-trigger="click" hx-swap>
+      Load Users
+    </div>
+    {%else%}
+    <div class="h-screen w-screen bg-red-400 p-2 flex gap-2 items-center">
+    {{macros.login_signup()}}
+    {{macros.login_show_up(login_show_up)}}
+  </div>
+    {%endif%}
+  </body>
+</html>
