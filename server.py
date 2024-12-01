@@ -7,6 +7,14 @@ app = Flask(__name__)
 def hello_world():
     return render_template("base.html",data={"Login":['A',"b","c"],"Text":['X',"Y"],'Anil':['Movies',"Images"]},loged_in=False,login_show_up=[{"name":"mohit","review":"dash dahs dhas adhads asdhasd hadsahads"},{"name":"Rohit","review":"dash dahs dhas adhads asdhasd hadsahads"}])
 
+@app.route("/home")
+def home():
+    return render_template("index.html",name=['kiran','mohit','swathi','chotu'],data={"Login":['A',"b","c"],"Text":['X',"Y"],'Anil':['Movies',"Images"]},loged_in=True)
+
+
+
+
+
 api = Api(app) 
 
 class Hello(Resource): 
