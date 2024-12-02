@@ -42,7 +42,7 @@
 {%macro login_signup()%}
  
     
-    <div x-data="{active:'login'}" class="h-1/2 w-2/5 ">
+    <div x-data="{active:'login'}" class="h-2/3 w-2/5 ">
       <!-- login -->
         <div x-show="active==='login'" class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col justify-center items-center gap-2" >
           <div>
@@ -66,28 +66,41 @@
         </div>
 
         <!-- Signup -->
-        <form x-show="active==='signup'" class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col justify-center items-center gap-2" >
+        <form x-show="active==='signup'" 
+        x-data="{otp_sent:false}" 
+        class="h-full bg-slate-300 shadow-lg rounded-md flex flex-col justify-center items-center gap-2"
+       >
           <div>
-            <input placeholder="email"   name="username" 
-            type="text" 
+            <!-- type="text" 
             hx-post="/api/validate-username/" 
             hx-trigger="keyup changed delay:1s" 
             hx-target="#username-validation" 
-            hx-swap="outerHTML"class="rounded-lg h-8">
+            hx-swap="outerHTML" -->
+            <input required placeholder="email"   name="email"  class="rounded-lg h-8">
             <div id="username-validation"></div>
           </div>
           <div>
-            <input type="text" name="" id="" placeholder="password"  class="rounded-lg h-8">
+            
+            <input required type="text" name="username" id="" placeholder="username" type="email"  class="rounded-lg h-8">
           </div>
           <div>
-            <input type="text" name="" id="" placeholder="number"  class="rounded-lg h-8">
+            <input required type="text" name="password" id="" placeholder="password"  class="rounded-lg h-8">
           </div>
           <div>
-            <input type="text" name="" id="" placeholder="OTP"  class="rounded-lg h-8">
+            <input required typ e="text" name="number" id="" placeholder="number"  class="rounded-lg h-8">
+          </div>
+          <div x-show="otp_sent">
+            <input required type="text" name="otp" id="" placeholder="OTP"  class="rounded-lg h-8">
+            <div id="otp-sent-notification" class="text-center text-sm text-green-700"> </div>
+          </div>
+          <div x-text="otp_sent?'resend otp':'get otp' " hx-get="/api/otp" hx-include="[name='email']"  hx-params="*" required class="text-blue-500 font-semibold text-sm cursor-pointer" @click.prevent="otp_sent=true" hx-swap="innerHTML" hx-target="#otp-sent-notification">
+            get otp
           </div>
           <div class="flex gap-4">
-            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" @click="active='login'">Login</button>
-            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" >SignUp</button>
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24" @click="active='login',otp_sent=false">Login</button>
+            <button class="bg-pink-700 text-white text-md font-bold p-2 rounded-xl w-24"  hx-post="api/signup"   
+            hx-swap="innerHTML" 
+            hx-target="#otp-sent-notification">SignUp</button>
           </div>
         </form>
         <!-- Forgor Passowrd -->
