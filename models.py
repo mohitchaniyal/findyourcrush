@@ -12,12 +12,13 @@ class User(db.Model):
     
     # otps: List["OTP"] = Relationship(back_populates="user")  # Relationship with OTP
 
-# class OTP(SQLModel, table=True):
-#     __tablename__ = "otp" 
-#     id: Optional[int] = Field(default=None, primary_key=True)
-#     user_id: int = Field(foreign_key="users.id", nullable=False)  # Foreign Key
-#     otp_code: str = Field(nullable=False, max_length=6)  # OTP Code
-#     created_at: datetime = Field(default_factory=datetime.utcnow)  # Timestamp
-#     expires_at: datetime = Field(nullable=False)  # Expiry Timestamp
+class OTP(db.Model):
+    __tablename__ = "otp"
+    
+    id = db.Column(db.Integer, primary_key=True,autoincrement=True)
+    email = db.Column(db.String(120), nullable=False)  # Email address
+    otp_code = db.Column(db.String(6), nullable=False)  # OTP Code
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)  # Creation timestamp
+    expires_at = db.Column(db.DateTime, nullable=False)  # Expiry timestamp
     
 #     user: "User" = Relationship(back_populates="otps")  # Relationship with User
